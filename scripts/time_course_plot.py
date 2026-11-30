@@ -82,10 +82,12 @@ def plot_competency_curves(competency_table, cohort_id, color_dict):
                         label=curve,
                         color=color_dict[curve],
                         marker="o",
+                        linestyle="none",
                         capsize=3)
         ax.set(title=treatment,
                xlabel="Time (days)",
                ylabel="Proportion of initial larvae", ylim=(0, 1))
+        ax.locator_params(axis="y", integer=True)
 
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles,
