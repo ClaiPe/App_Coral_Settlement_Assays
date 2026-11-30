@@ -218,7 +218,7 @@ if uploaded_file is not None:
     # _________ Survival curves (settlement assay only) _________
     if assay == config.SETTLEMENT_ASSAY:
         st.divider()
-        survival_left, survival_right, _, _ = st.columns(4)
+        survival_left, survival_right, _ = st.columns(3)
 
         with survival_left:
             if st.button("Generate survival graphs", type="primary",
