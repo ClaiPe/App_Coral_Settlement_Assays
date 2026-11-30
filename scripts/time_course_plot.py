@@ -163,7 +163,7 @@ def plot_survival_curves(survival_table, cohort_id, color_dict):
                     capsize=3)
 
     ax.set(xlabel="Larval age (days)",
-           ylabel="Alive larvae (% of initial larvae)",
+           ylabel="Percentage of living larvae",
            ylim=(0, 105))
     ax.locator_params(axis="x", integer=True)
     ax.legend(title="Treatment", loc="center left", bbox_to_anchor=(1, 0.5))
