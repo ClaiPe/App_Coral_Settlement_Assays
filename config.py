@@ -34,9 +34,10 @@ BEHAVIOR_GROUPS = {
     SETTLED_CATEGORY: SETTLED,
     SETTLING_CATEGORY: ["hangers"],
     CAULIFLOWER_CATEGORY: ["cauliflowers"],
-    SWIMMERS_CATEGORY: ["swimmers"],
+    "Not swimmers": ["not_sw"],
     "Not swimming at the bottom": ["not_sw_bottom"],
     "Not swimming at the surface": ["not_sw_surface"],
+    SWIMMERS_CATEGORY: ["swimmers"],
     "Swimming at the bottom": ["sw_bottom"],
     "Swimming at the surface": ["sw_surface"],
     DEAD_CATEGORY: [DEAD_COLUMN]
@@ -47,6 +48,7 @@ BEHAVIOR_COLORS = {
     SETTLING_CATEGORY: "#d7ab5c",
     CAULIFLOWER_CATEGORY: "#d489b4",
     SWIMMERS_CATEGORY: "#348ab6",
+    "Not swimmers": "#6e69b7", 
     "Not swimming at the bottom": "#6e69b7",
     "Not swimming at the surface": "#ada3ec",
     "Swimming at the bottom": "#348ab6",
@@ -101,6 +103,23 @@ COMPETENCY_COLORS = {
     SWIMMERS_CURVE: "#348ab6",
     SETTLING_CURVE: "#d7ab5c",
     CAULIFLOWER_CURVE: "#d489b4"
+}
+
+# Survival curves (settlement assay): one curve per treatment
+ALIVE_CURVE = "Alive"
+
+# One color per treatment, the same in every cohort.
+# Keys in upper case: "PdE" in the file is matched with "PDE".
+# A treatment missing from this list is drawn in the "DEFAULT" color.
+TREATMENT_COLORS = {
+    "BEM": "#2a78d6",
+    "CONTROL": "#eb6834",
+    "FEF": "#1baf7a",
+    "PDE": "#eda100",
+    "SF": "#e87ba4",
+    "NSW": "#008300",
+    "TAB": "#6250d6",
+    "DEFAULT": "#807E7E"
 }
 
 # Output parameters

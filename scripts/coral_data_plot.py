@@ -11,7 +11,9 @@ from scripts.behavior_plot import (add_category_columns,
                                    plot_larval_behavior)
 from scripts.time_course_plot import (compute_curve_proportions,
                                       compute_curve_mean_and_se,
-                                      plot_competency_curves)
+                                      compute_survival_percentages,
+                                      plot_competency_curves,
+                                      plot_survival_curves)
 from scripts.figure_export import save_figure, zippack_figures
 
 
@@ -62,6 +64,14 @@ def main():
                                                            total_larvae_per_replicate,
                                                            info_columns)
         competency_table = compute_curve_mean_and_se(competency_proportions, info_columns)
+
+        # For survival curves
+        survival_percentages = compute_survival_percentages(coral_data,
+                                                            total_larvae_per_replicate,
+                                                            config.DEAD_COLUMN,
+                                                            info_columns,
+                                                            config.ALIVE_CURVE)
+        survival_table = compute_curve_mean_and_se(survival_percentages, info_columns)
         
     except InvalidDataError as error:
         print(f"ERROR: {error}")
@@ -93,6 +103,19 @@ def main():
                                 competency_colors,
                                 output_format, output_res)
     output_file_name = f"{Path(data_file).stem}_competency_plot.zip"
+    (Path(output_path) / output_file_name).write_bytes(zip_bytes)
+
+    for cohort in tqdm(cohorts,
+                       desc="Plotting survival curves for each cohort"):
+        figure, fig_name = plot_survival_curves(survival_table, cohort,
+                                                config.TREATMENT_COLORS)
+        save_figure(figure, fig_name,
+                    output_path, output_format, output_res)
+    zip_bytes = zippack_figures(survival_table,
+                                plot_survival_curves,
+                                config.TREATMENT_COLORS,
+                                output_format, output_res)
+    output_file_name = f"{Path(data_file).stem}_survival_plot.zip"
     (Path(output_path) / output_file_name).write_bytes(zip_bytes)
 
 

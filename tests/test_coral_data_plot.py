@@ -3,6 +3,7 @@ import pytest
 
 from scripts.data_processing import (InvalidDataError,
                                      check_column_content)
+from scripts.time_course_plot import compute_survival_percentages
 from scripts.behavior_plot import compute_percentage_per_row
 
 
@@ -63,3 +64,22 @@ def test_percentage_computation_correct():
     assert result.loc[0, ["NB_CCA_SETTLERS_TOP", 
                       "NB_HANGERS",
                       "NB_SWIMMING"]].tolist() == pytest.approx([70, 0, 30])
+
+
+def test_compute_survival_percentages():
+    data = pd.DataFrame({"cohort_id": ["C1", "C1"],
+                         "treatment": ["NSW", "NSW"],
+                         "age_larvae": [1, 1],
+                         "initial_nb_larvae": [10, 20],
+                         "nb_dead": [3, 6]})
+    result = compute_survival_percentages(data,
+                                          total_column="initial_nb_larvae",
+                                          dead_column="nb_dead",
+                                          info_columns=["cohort_id",
+                                                        "treatment",
+                                                        "age_larvae"],
+                                          alive_curve="Alive")
+    # (10 - 3) / 10 = 70 % and (20 - 6) / 20 = 70 %
+    assert result["Alive"].tolist() == pytest.approx([70, 70])
+    assert list(result.columns) == ["cohort_id", "treatment",
+                                    "age_larvae", "Alive"]

@@ -131,7 +131,7 @@ def plot_larval_behavior(dataframe, cohort_id, color_dict):
                             linewidth=1,
                             legend=False)
         ax.set(title=treatment,
-               xlabel="Larval age",
+               xlabel="Larval age (days)",
                ylabel="Percentage", ylim=(0, 100))
     
     handles, labels = axes[0][0].get_legend_handles_labels()

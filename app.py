@@ -13,17 +13,21 @@ from scripts.behavior_plot import (add_category_columns,
                                    plot_larval_behavior)
 from scripts.time_course_plot import (compute_curve_proportions,
                                       compute_curve_mean_and_se,
-                                      plot_competency_curves)
+                                      compute_survival_percentages,
+                                      plot_competency_curves,
+                                      plot_survival_curves)
 from scripts.figure_export import zippack_figures
 
 PERCENTAGES_MEMORY_KEY = "percentages_computed"
 GRAPH_MEMORY_KEY = "graphs_requested"
+SURVIVAL_MEMORY_KEY = "survival_graphs_requested"
 
 
 def reset_results():
     """Hide computed results when the experiment, data file or the column selection changes."""
     st.session_state[PERCENTAGES_MEMORY_KEY] = False
     st.session_state[GRAPH_MEMORY_KEY] = False
+    st.session_state[SURVIVAL_MEMORY_KEY] = False
 
 
 st.set_page_config(page_title="Coral Settlement Assays",
@@ -144,6 +148,16 @@ if uploaded_file is not None:
             plot_function = plot_larval_behavior
             plot_colors = config.BEHAVIOR_COLORS
             nb_digits = 0
+
+            # Survival curves: mean percentage of alive larvae + SE
+            survival_percentages = compute_survival_percentages(
+                coral_data,
+                total_larvae_per_replicate,
+                config.DEAD_COLUMN,
+                info_columns,
+                config.ALIVE_CURVE)
+            survival_table = compute_curve_mean_and_se(survival_percentages,
+                                                       info_columns)
         else:
             competency_proportions = compute_curve_proportions(coral_data,
                                                                config.COMPETENCY_CURVES,
@@ -200,3 +214,43 @@ if uploaded_file is not None:
                             icon="📥",
                             disabled=True,
                             help="Generate the graphs first")
+
+    # _________ Survival curves (settlement assay only) _________
+    if assay == config.SETTLEMENT_ASSAY:
+        st.divider()
+        survival_left, survival_right, _, _ = st.columns(4)
+
+        with survival_left:
+            if st.button("Generate survival graphs", type="primary",
+                         icon="📉"):
+                st.session_state[SURVIVAL_MEMORY_KEY] = True
+
+        if st.session_state.get(SURVIVAL_MEMORY_KEY, False):
+            with st.spinner("🌊 Plotting larval survival for each cohort..."):
+                survival_zip = zippack_figures(survival_table,
+                                               plot_survival_curves,
+                                               config.TREATMENT_COLORS,
+                                               output_format, output_res)
+                survival_file_name = (f"{Path(uploaded_file.name).stem}"
+                                      "_survival_plot.zip")
+
+                with survival_right:
+                    st.download_button(label="Download survival graphs",
+                                       data=survival_zip,
+                                       file_name=survival_file_name,
+                                       mime="application/zip",
+                                       icon="📥")
+
+                for cohort in survival_table.index.unique(level="cohort_id"):
+                    figure, _ = plot_survival_curves(survival_table, cohort,
+                                                     config.TREATMENT_COLORS)
+                    st.pyplot(figure)
+                    plt.close(figure)
+        else:
+            with survival_right:
+                st.download_button(label="Download survival graphs",
+                                   data=b"",
+                                   file_name="no_graph.zip",
+                                   icon="📥",
+                                   disabled=True,
+                                   help="Generate the survival graphs first")
